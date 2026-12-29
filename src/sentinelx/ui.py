@@ -133,6 +133,10 @@ def theme_css(theme: str) -> str:
     [data-testid="stSidebar"] [data-testid="stSidebarContent"] {{ padding-top: 0.5rem; }}
     [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap: 0.1rem; }}
     [data-testid="stSidebar"] [data-testid="stMarkdown"] {{ margin: 0 !important; }}
+    /* Streamlit adds a -16px bottom margin to markdown containers. On our custom
+       sidebar blocks (brand + section labels) that makes the block overflow and the
+       next element overlaps/clips it, so neutralize it here. */
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {{ margin-bottom: 0 !important; }}
     [data-testid="stSidebar"] hr {{ border-color: var(--sx-line); opacity: 0.8; margin: 0.7rem 0; }}
     [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
     [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{ color: var(--sx-muted) !important; }}
@@ -161,6 +165,15 @@ def theme_css(theme: str) -> str:
         overflow: hidden;
         text-overflow: ellipsis;
         font-size: 0.88rem;
+    }}
+    /* Streamlit centers button contents; left-align nav items instead. */
+    [data-testid="stSidebar"] [data-testid="stButton"] button > div,
+    [data-testid="stSidebar"] [data-testid="stButton"] button > div > span {{
+        justify-content: flex-start !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stButton"] button [data-testid="stMarkdownContainer"],
+    [data-testid="stSidebar"] [data-testid="stButton"] button p {{
+        text-align: left !important;
     }}
     [data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] {{
         background: var(--sx-primary-soft) !important;
@@ -191,7 +204,8 @@ def theme_css(theme: str) -> str:
     .sx-brand-sub {{ font-size: 0.6rem; letter-spacing: 0.24em; color: var(--sx-muted); text-transform: uppercase; }}
     .sx-nav-label {{
         color: var(--sx-muted); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.16em;
-        margin: 18px 0 6px; padding-left: 12px; text-transform: uppercase;
+        line-height: 1.5; text-transform: uppercase;
+        padding: 16px 0 6px 12px;
     }}
 
     /* ---------- Page header ---------- */
