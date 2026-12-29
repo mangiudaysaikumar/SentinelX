@@ -83,6 +83,19 @@ To start all locally configured SentinelX components with the existing Wazuh SSH
 
 The start script reopens Wazuh Manager and Indexer SSH tunnels, starts continuous ingestion, and starts the Streamlit dashboard on `http://127.0.0.1:8501`. It is safe to rerun; existing components are reused.
 
+## Analyst console
+
+The Streamlit console at `http://127.0.0.1:8501` is organized around a persistent left sidebar with four grouped sections:
+
+- **Monitor** — Overview, Alerts, Incidents, Live Events
+- **Investigate** — Threat Hunting, Endpoints, Network, ATT&CK Coverage
+- **Intelligence** — Threat Intelligence
+- **Operations** — Detection Rules, Data Sources, System Health, Settings
+
+The sidebar collapses to reclaim space and reopens from the expand control in the header. Overview KPI cards are fully clickable and deep-link to the relevant page (for example, the severity cards open **Alerts** pre-filtered by that severity), so navigating never requires re-applying filters by hand.
+
+The console ships in **light mode by default**; the header theme control switches to dark mode for the session. Indexer and Manager API status refresh live and are re-probed whenever the page is reloaded, so a transient Wazuh error clears itself without restarting the app. The interface renders only real Wazuh telemetry — no demo or synthetic events are ever shown.
+
 ### Live Wazuh lab
 
 The verified lab topology uses:
@@ -128,6 +141,7 @@ The analyst response queue records requests to escalate, preserve logs, or reque
 ## Current status
 
 - Implemented locally: Wazuh 4/5-shaped normalization, read-only Indexer polling, idempotent storage, authentication and PowerShell detections, event correlation, recent-baseline network novelty, ATT&CK mapping, incident notes/status, optional Manager API agent status, opt-in IP reputation, audited manual-response requests, CLI, and dashboard.
+- Console UI: grouped sidebar navigation, collapsible sidebar with an always-available expand control, clickable KPI cards that deep-link into filtered views, light-mode default with a dark theme toggle, and live status refresh on reload.
 - Verified locally: 18 unit tests on Python 3.12.
 - Live lab: Wazuh Indexer and Manager API connections verified through SSH tunnels.
 - Live endpoint: the Wazuh agent `Spiderman` is reporting `active` at `192.168.64.18`.

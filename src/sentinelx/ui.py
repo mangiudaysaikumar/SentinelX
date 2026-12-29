@@ -4,767 +4,488 @@ import streamlit as st
 
 
 SEVERITY_COLORS = {
-    "critical": "#ef4444",
-    "high": "#f97316",
-    "medium": "#eab308",
-    "low": "#3b82f6",
+    "critical": "#f43f5e",
+    "high": "#fb923c",
+    "medium": "#f59e0b",
+    "low": "#38bdf8",
     "informational": "#94a3b8",
-    "healthy": "#22c55e",
+    "healthy": "#34d399",
+}
+
+SEVERITY_ORDER = ["critical", "high", "medium", "low"]
+
+TONE_COLORS = {
+    "healthy": SEVERITY_COLORS["healthy"],
+    "critical": SEVERITY_COLORS["critical"],
+    "high": SEVERITY_COLORS["high"],
+    "medium": SEVERITY_COLORS["medium"],
+    "low": SEVERITY_COLORS["low"],
+    "info": "#5b8cff",
+    "muted": SEVERITY_COLORS["informational"],
 }
 
 
-def theme_css(theme: str, collapsed: bool = False) -> str:
+def _tokens(theme: str) -> dict[str, str]:
     if theme == "light":
-        colors = {
-            "ink": "#172033",
-            "muted": "#64748b",
-            "app": "#eef3f8",
+        return {
+            "app": "#f3f5fa",
             "panel": "#ffffff",
-            "panel_alt": "#f8fafc",
-            "line": "#dbe4ef",
-            "sidebar": "#f8fafc",
-            "primary": "#0891b2",
-            "teal": "#0f766e",
+            "panel_alt": "#f6f8fc",
+            "line": "#e3e8f0",
+            "ink": "#0f172a",
+            "muted": "#5b6b85",
+            "sidebar": "#ffffff",
+            "sidebar_alt": "#f6f8fc",
+            "primary": "#2563eb",
+            "primary_soft": "#e8efff",
+            "accent": "#0e91b8",
+            "grid": "#eef2f8",
+            "shadow": "0 1px 2px rgba(15,23,42,.05), 0 10px 26px rgba(15,23,42,.07)",
+            "shadow_sm": "0 1px 2px rgba(15,23,42,.06)",
         }
-    else:
-        colors = {
-            "ink": "#f1f5f9",
-            "muted": "#94a3b8",
-            "app": "#080f1c",
-            "panel": "#111e30",
-            "panel_alt": "#162338",
-            "line": "#25364b",
-            "sidebar": "#0d1728",
-            "primary": "#22d3ee",
-            "teal": "#2dd4bf",
-        }
+    return {
+        "app": "#0a1020",
+        "panel": "#111a2e",
+        "panel_alt": "#16213b",
+        "line": "#22304c",
+        "ink": "#e8eefb",
+        "muted": "#93a4c2",
+        "sidebar": "#0c1424",
+        "sidebar_alt": "#111a2e",
+        "primary": "#5b8cff",
+        "primary_soft": "#16233f",
+        "accent": "#22d3ee",
+        "grid": "#1b2740",
+        "shadow": "0 1px 2px rgba(0,0,0,.45), 0 14px 34px rgba(0,0,0,.38)",
+        "shadow_sm": "0 1px 2px rgba(0,0,0,.5)",
+    }
+
+
+def theme_css(theme: str) -> str:
+    c = _tokens(theme)
     return f"""
     <style>
     :root {{
-        --sx-ink: {colors["ink"]};
-        --sx-muted: {colors["muted"]};
-        --sx-app: {colors["app"]};
-        --sx-panel: {colors["panel"]};
-        --sx-panel-alt: {colors["panel_alt"]};
-        --sx-line: {colors["line"]};
-        --sx-primary: {colors["primary"]};
-        --sx-teal: {colors["teal"]};
+        --sx-app: {c["app"]};
+        --sx-panel: {c["panel"]};
+        --sx-panel-alt: {c["panel_alt"]};
+        --sx-line: {c["line"]};
+        --sx-ink: {c["ink"]};
+        --sx-muted: {c["muted"]};
+        --sx-sidebar: {c["sidebar"]};
+        --sx-sidebar-alt: {c["sidebar_alt"]};
+        --sx-primary: {c["primary"]};
+        --sx-primary-soft: {c["primary_soft"]};
+        --sx-accent: {c["accent"]};
+        --sx-grid: {c["grid"]};
+        --sx-shadow: {c["shadow"]};
+        --sx-shadow-sm: {c["shadow_sm"]};
     }}
-    .stApp {{
-        background: var(--sx-app);
-        color: var(--sx-ink);
-        font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+
+    html, body, [class*="css"] {{
+        font-family: Inter, "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
     }}
-    ::selection {{
-        background: {colors["primary"]};
-        color: {colors["sidebar"]};
-    }}
-    header[data-testid="stHeader"] {{
-        position: fixed !important;
-        left: 300px !important;
-        top: 0 !important;
-        width: calc(100% - 300px) !important;
-        height: 68px !important;
-        z-index: 300 !important;
-        background: {colors["sidebar"]};
-        border-bottom: 1px solid {colors["line"]};
-        box-shadow: none;
-    }}
-    body:has([data-testid="stSidebar"][data-collapsed="true"]) header[data-testid="stHeader"] {{
-        left: 0 !important;
-        width: 100% !important;
-    }}
-    [data-testid="stDecoration"], #MainMenu,
-    footer[data-testid="stFooter"], footer,
-    [data-testid="stStatusWidget"] {{ display: none !important; }}
-    header[data-testid="stHeader"] [data-testid="stToolbar"] {{
-        display: none !important;
-    }}
-    [data-testid="stSidebarCollapsedControl"] {{
-        display: none !important;
-    }}
-    [data-testid="stSidebarCollapsedControl"] button {{
-        background: transparent !important;
+    .stApp, [data-testid="stAppViewContainer"] {{ background: var(--sx-app); color: var(--sx-ink); }}
+    ::selection {{ background: var(--sx-primary); color: #fff; }}
+
+    #MainMenu, footer, footer[data-testid="stFooter"],
+    [data-testid="stStatusWidget"], [data-testid="stDecoration"] {{ display: none !important; }}
+    header[data-testid="stHeader"] {{ background: transparent !important; box-shadow: none !important; }}
+    /* Keep the header toolbar itself visible: it hosts the sidebar expand control
+       shown after the sidebar is collapsed. Hide only the deploy/toolbar action
+       group so the chrome stays clean without removing the reopen button. */
+    header[data-testid="stHeader"] [data-testid="stToolbarActions"] {{ display: none !important; }}
+
+    /* Sidebar collapse + expand controls stay visible, aligned, and on-brand. */
+    [data-testid="stSidebarCollapseButton"],
+    [data-testid="stExpandSidebarButton"] {{ display: flex !important; visibility: visible !important; }}
+    [data-testid="stSidebarCollapseButton"] button,
+    [data-testid="stExpandSidebarButton"] button {{
         color: var(--sx-primary) !important;
+        background: transparent !important;
         border: none !important;
+        box-shadow: none !important;
+        border-radius: 8px !important;
+        min-height: 34px;
+        height: 34px;
+        padding: 0 8px;
     }}
-    [data-testid="stSidebarCollapseButton"] {{
-        display: none !important;
+    [data-testid="stSidebarCollapseButton"] button:hover,
+    [data-testid="stExpandSidebarButton"] button:hover {{
+        background: var(--sx-primary-soft) !important;
     }}
+
+    .block-container, [data-testid="stMainBlockContainer"] {{
+        max-width: 1500px !important;
+        padding-top: 1.25rem !important;
+        padding-bottom: 3rem !important;
+    }}
+
+    h1, h2, h3, h4, h5 {{ color: var(--sx-ink) !important; letter-spacing: -0.01em; }}
+    p, li, span, label, .stMarkdown {{ color: var(--sx-ink); }}
+    a {{ color: var(--sx-primary); }}
+
+    /* ---------- Sidebar ---------- */
     [data-testid="stSidebar"] {{
-        background: {colors["sidebar"]};
+        background: var(--sx-sidebar);
         border-right: 1px solid var(--sx-line);
-        min-width: 244px;
-        width: 300px;
-        overflow-y: auto;
-        height: 100vh;
-        position: fixed !important;
-        left: 0;
-        top: 0;
-        z-index: 100;
     }}
-    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{
-        gap: 0.35rem;
-    }}
-    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] [data-testid="stMarkdownContainer"] {{
-        width: 100%;
-    }}
-    [data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"],
-    [data-testid="stSidebar"] [data-testid="stSidebarUserContent"],
-    [data-testid="stSidebar"] > div:first-child {{
-        height: 100vh;
-        max-height: 100vh;
-        overflow-y: auto !important;
-        overscroll-behavior: contain;
-    }}
+    [data-testid="stSidebar"] [data-testid="stSidebarContent"] {{ padding-top: 0.5rem; }}
+    [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {{ gap: 0.1rem; }}
+    [data-testid="stSidebar"] [data-testid="stMarkdown"] {{ margin: 0 !important; }}
+    [data-testid="stSidebar"] hr {{ border-color: var(--sx-line); opacity: 0.8; margin: 0.7rem 0; }}
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {{ color: var(--sx-muted) !important; }}
+
     [data-testid="stSidebar"] [data-testid="stButton"] button {{
         width: 100%;
         justify-content: flex-start;
         background: transparent !important;
-        color: {colors["muted"]} !important;
+        color: var(--sx-muted) !important;
         border: 1px solid transparent !important;
-        border-radius: 8px;
-        min-height: 38px;
-        height: 38px;
-        padding-left: 14px;
+        border-radius: 10px;
+        min-height: 40px;
+        height: 40px;
+        padding: 0 12px;
+        font-weight: 600;
         box-shadow: none !important;
+        transition: background .12s ease, color .12s ease;
     }}
-    [data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] {{
-        background: {colors["panel_alt"]} !important;
-        color: {colors["primary"]} !important;
-        border: 1px solid {colors["line"]} !important;
-        border-left: 1px solid {colors["primary"]} !important;
-        font-weight: 750;
-        transform: none !important;
-    }}
-    [data-testid="stSidebar"] [data-testid="stButton"] button p {{
-        color: {colors["muted"]} !important;
-        line-height: 1.25;
-        white-space: nowrap;
-        overflow: visible;
-    }}
-    [data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] p {{
-        color: {colors["primary"]} !important;
-    }}
-    [data-testid="stSidebar"] hr {{
-        border-color: var(--sx-line);
-        opacity: 0.7;
-        margin: 0.7rem 0;
-    }}
-    h1, h2, h3, h4 {{
+    [data-testid="stSidebar"] [data-testid="stButton"] button:hover {{
+        background: var(--sx-sidebar-alt) !important;
         color: var(--sx-ink) !important;
     }}
-    [data-testid="stCaptionContainer"], [data-testid="stMarkdownContainer"] p,
-    [data-testid="stMarkdownContainer"] li, [data-testid="stMarkdownContainer"] span {{
-        color: var(--sx-ink);
+    [data-testid="stSidebar"] [data-testid="stButton"] button p {{
+        color: inherit !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.88rem;
     }}
-    [data-testid="stMarkdownContainer"] .sx-muted,
-    [data-testid="stMarkdownContainer"] .sx-card-label,
-    [data-testid="stMarkdownContainer"] .sx-card-detail {{
+    [data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] {{
+        background: var(--sx-primary-soft) !important;
+        color: var(--sx-primary) !important;
+        border: 1px solid var(--sx-primary) !important;
+    }}
+    [data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"] p {{
+        color: var(--sx-primary) !important;
+        font-weight: 750;
+    }}
+    /* Fixed-width material icon keeps every nav label aligned to the same x. */
+    [data-testid="stSidebar"] [data-testid="stButton"] button [data-testid="stIconMaterial"] {{
+        font-size: 1.15rem;
+        color: inherit !important;
+        margin-right: 2px;
+        vertical-align: middle;
+    }}
+
+    .sx-brand {{ display: flex; align-items: center; gap: 12px; padding: 6px 8px 12px; }}
+    .sx-brand-mark {{
+        width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+        font-weight: 850; font-size: 0.9rem; color: #06101f;
+        background: linear-gradient(135deg, var(--sx-primary), var(--sx-accent));
+        box-shadow: var(--sx-shadow);
+    }}
+    .sx-brand-text {{ display: flex; flex-direction: column; line-height: 1.15; }}
+    .sx-brand-name {{ font-weight: 850; letter-spacing: 0.16em; font-size: 1rem; color: var(--sx-ink); }}
+    .sx-brand-sub {{ font-size: 0.6rem; letter-spacing: 0.24em; color: var(--sx-muted); text-transform: uppercase; }}
+    .sx-nav-label {{
+        color: var(--sx-muted); font-size: 0.62rem; font-weight: 800; letter-spacing: 0.16em;
+        margin: 18px 0 6px; padding-left: 12px; text-transform: uppercase;
+    }}
+
+    /* ---------- Page header ---------- */
+    .sx-page-head {{ padding: 2px 0 2px; }}
+    .sx-eyebrow {{ color: var(--sx-primary); font-weight: 800; letter-spacing: 0.18em; font-size: 0.64rem; text-transform: uppercase; }}
+    .sx-page-title {{ font-size: 1.5rem; font-weight: 820; color: var(--sx-ink); margin: 0.15rem 0 0.2rem; line-height: 1.15; }}
+    .sx-page-sub {{ color: var(--sx-muted); font-size: 0.85rem; }}
+    .sx-head-rule {{ height: 1px; background: var(--sx-line); margin: 14px 0 18px; }}
+
+    /* ---------- Section headers ---------- */
+    .sx-section {{ display: flex; align-items: baseline; gap: 10px; margin: 4px 0 12px; }}
+    .sx-section-title {{ font-size: 1.02rem; font-weight: 760; color: var(--sx-ink); }}
+    .sx-section-cap {{ color: var(--sx-muted); font-size: 0.8rem; }}
+
+    /* ---------- KPI cards ---------- */
+    .sx-kpi {{
+        position: relative; overflow: hidden;
+        background: var(--sx-panel);
+        border: 1px solid var(--sx-line);
+        border-radius: 14px;
+        padding: 16px 18px 15px;
+        box-shadow: var(--sx-shadow-sm);
+        transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+    }}
+    .sx-kpi::before {{
+        content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+        background: var(--sx-accent, var(--sx-line));
+        border-radius: 14px 0 0 14px;
+    }}
+    /* Whole card is one clickable target, with no underlines anywhere inside. */
+    [data-testid="stMarkdownContainer"] a.sx-kpi-link,
+    a.sx-kpi-link,
+    a.sx-kpi-link:link,
+    a.sx-kpi-link:visited,
+    a.sx-kpi-link:hover,
+    a.sx-kpi-link:active,
+    a.sx-kpi-link * {{
+        text-decoration: none !important;
+        color: inherit !important;
+    }}
+    a.sx-kpi-link {{
+        display: block;
+        width: 100%;
+        outline: none;
+        border-radius: 14px;
+    }}
+    a.sx-kpi-link .sx-kpi {{ height: 100%; cursor: pointer; }}
+    [data-testid="stMarkdownContainer"] p:has(a.sx-kpi-link),
+    [data-testid="stMarkdownContainer"]:has(> a.sx-kpi-link) {{ margin: 0; }}
+    a.sx-kpi-link:hover .sx-kpi,
+    a.sx-kpi-link:focus-visible .sx-kpi {{
+        transform: translateY(-2px);
+        box-shadow: var(--sx-shadow);
+        border-color: var(--sx-primary);
+    }}
+    .sx-kpi-label {{ color: var(--sx-muted); font-size: 0.7rem; font-weight: 750; letter-spacing: 0.07em; text-transform: uppercase; }}
+    .sx-kpi-value {{ color: var(--sx-ink); font-size: 1.85rem; font-weight: 800; line-height: 1.15; margin-top: 6px; }}
+    .sx-kpi-detail {{ color: var(--sx-muted); font-size: 0.76rem; margin-top: 5px; }}
+
+    /* ---------- Pills / chips ---------- */
+    .sx-pill {{
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 5px 11px; border-radius: 999px;
+        font-size: 0.73rem; font-weight: 700;
+        border: 1px solid var(--sx-line);
+        background: var(--sx-panel-alt);
         color: var(--sx-muted);
+        margin-right: 8px;
     }}
-    h1 {{ font-size: 1.65rem !important; letter-spacing: -0.02em; }}
-    h2 {{ font-size: 1.15rem !important; }}
-    h3 {{ font-size: 1rem !important; }}
+    .sx-pill .sx-dot {{ width: 8px; height: 8px; border-radius: 50%; background: currentColor; }}
+    .sx-badge {{
+        display: inline-block; padding: 2px 9px; border-radius: 6px;
+        font-size: 0.7rem; font-weight: 750; letter-spacing: 0.03em;
+        background: var(--sx-panel-alt); border: 1px solid var(--sx-line); color: var(--sx-muted);
+    }}
+    .sx-muted {{ color: var(--sx-muted); }}
+
+    /* ---------- Metrics (st.metric) ---------- */
     [data-testid="stMetric"] {{
         background: var(--sx-panel);
         border: 1px solid var(--sx-line);
-        border-radius: 10px;
+        border-radius: 12px;
         padding: 14px 16px;
-        box-shadow: 0 8px 24px rgba(2, 8, 23, 0.08);
+        box-shadow: var(--sx-shadow-sm);
     }}
-    [data-testid="stMetricLabel"] p {{
-        color: var(--sx-muted);
-        font-size: 0.78rem;
-        font-weight: 650;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-    }}
-    [data-testid="stMetricValue"] {{
-        color: var(--sx-ink);
-        font-size: 1.55rem;
-        font-weight: 720;
-    }}
-    [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] {{
+    [data-testid="stMetricLabel"] p {{ color: var(--sx-muted); font-size: 0.78rem; font-weight: 650; }}
+    [data-testid="stMetricValue"] {{ color: var(--sx-ink); font-weight: 760; }}
+
+    /* ---------- Inputs ---------- */
+    [data-baseweb="input"], [data-baseweb="textarea"], [data-baseweb="select"] > div {{
         background: var(--sx-panel) !important;
         border-color: var(--sx-line) !important;
-        color: var(--sx-ink) !important;
+        border-radius: 10px !important;
     }}
-    [data-testid="stTextInput"], [data-testid="stTextInput"] > div,
-    [data-testid="stTextInput"] [data-baseweb="base-input"],
-    [data-testid="stTextInput"] [data-baseweb="input"],
-    [data-testid="stTextInputRootElement"] {{
-        background: var(--sx-panel) !important;
-        border-color: var(--sx-line) !important;
-    }}
-    [data-testid="stTextInputField"] {{
+    [data-baseweb="input"] input, [data-baseweb="textarea"] textarea {{
         color: var(--sx-ink) !important;
         -webkit-text-fill-color: var(--sx-ink) !important;
         caret-color: var(--sx-primary) !important;
     }}
-    [data-testid="stTextInput"] ::placeholder,
-    [data-testid="stTextInputField"]::placeholder {{
-        color: var(--sx-muted) !important;
-        opacity: 1 !important;
-    }}
-    [data-baseweb="input"] input, [data-baseweb="textarea"] textarea,
-    [data-baseweb="select"] span, [data-baseweb="select"] div {{
-        color: var(--sx-ink) !important;
-    }}
-    {"""
+    input::placeholder, textarea::placeholder {{ color: var(--sx-muted) !important; opacity: 1 !important; }}
     [data-baseweb="popover"], [data-baseweb="menu"], [data-baseweb="listbox"],
-    [role="listbox"], [role="option"], [role="dialog"],
-    [data-testid="stPopoverBody"], [data-testid="stTooltipContent"] {
-        background: #111e30 !important;
-        color: #f1f5f9 !important;
-        border: 1px solid #25364b !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38) !important;
-    }
-    [data-baseweb="popover"] *, [data-baseweb="menu"] *,
-    [data-baseweb="listbox"] *, [role="listbox"] *,
-    [role="option"] *, [role="dialog"] *,
-    [data-testid="stPopoverBody"] *, [data-testid="stTooltipContent"] * {
-        color: #f1f5f9 !important;
-    }
-    [data-baseweb="select"] [role="combobox"] {
-        background: #111e30 !important;
-        color: #f1f5f9 !important;
-    }
-    [data-testid="stSidebar"] [data-testid="stCaptionContainer"],
-    [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p {
-        color: #94a3b8 !important;
-    }
-    [data-testid="stAppViewContainer"] [data-testid="stButton"] button {
-        background: #111e30 !important;
-        color: #f1f5f9 !important;
-        border: 1px solid #25364b !important;
-    }
-    [data-testid="stAppViewContainer"] [data-testid="stButton"] button p {
-        color: #f1f5f9 !important;
-    }
-    [data-testid="stPopoverButton"], [data-testid="stPopoverButton"] p,
-    [data-testid="stPopoverButton"] span {
-        background: #111e30 !important;
-        color: #f1f5f9 !important;
-        border-color: #25364b !important;
-    }
-    [data-testid="stAlertContainer"] {
-        background: #162338 !important;
-        color: #f1f5f9 !important;
-        border: 1px solid #25364b !important;
-    }
-    [data-testid="stAlertContainer"] * {
-        color: #f1f5f9 !important;
-    }
-    [data-testid="stElementToolbar"], [data-testid="stElementToolbarButtonContainer"],
-    [data-testid="stElementToolbar"] button, [data-testid="stElementToolbarButtonContainer"] button,
-    [data-testid="stElementToolbar"] div, [data-testid="stElementToolbarButtonContainer"] div {
-        background: #111e30 !important;
-        color: #94a3b8 !important;
-        border-color: #25364b !important;
-    }
-    """ if theme == "dark" else """
-    [data-baseweb="popover"], [data-baseweb="menu"], [data-baseweb="listbox"],
-    [role="listbox"], [role="option"], [role="dialog"],
-    [data-testid="stPopoverBody"], [data-testid="stTooltipContent"] {
-        background: #ffffff !important;
-        color: #172033 !important;
-        border: 1px solid #dbe4ef !important;
-    }
-    """}
-    [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label {{
-        color: var(--sx-muted) !important;
+    [role="listbox"], [role="option"], [role="dialog"], [data-testid="stPopoverBody"] {{
+        background: var(--sx-panel) !important;
+        border: 1px solid var(--sx-line) !important;
+        border-radius: 12px !important;
+        box-shadow: var(--sx-shadow) !important;
     }}
-    [data-testid="stButton"] button {{
+    [data-baseweb="popover"] *, [data-baseweb="menu"] *, [data-baseweb="listbox"] *,
+    [role="option"] *, [role="dialog"] *, [data-testid="stPopoverBody"] * {{ color: var(--sx-ink) !important; }}
+    [data-testid="stWidgetLabel"] p, [data-testid="stWidgetLabel"] label {{ color: var(--sx-muted) !important; }}
+
+    /* ---------- Buttons (main) ---------- */
+    [data-testid="stMainBlockContainer"] [data-testid="stButton"] button,
+    [data-testid="stAppViewContainer"] [data-testid="stButton"] button {{
         background: var(--sx-panel) !important;
         color: var(--sx-ink) !important;
         border: 1px solid var(--sx-line) !important;
+        border-radius: 10px;
+        font-weight: 600;
+        box-shadow: none !important;
+        transition: border-color .12s ease, color .12s ease, background .12s ease;
     }}
-    [data-testid="stButton"] button p {{
-        color: inherit !important;
-    }}
-    [data-testid="stMainBlockContainer"], .block-container {{
-        width: 100% !important;
-        max-width: 1480px !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
-    }}
-    [data-testid="stAppViewContainer"] {{
-        height: 100vh;
-        overflow-y: auto;
-        scrollbar-gutter: stable;
-    }}
-    [data-testid="stAppViewBlockContainer"] {{
-        padding-left: 1.25rem !important;
-        padding-right: 1.25rem !important;
-        padding-top: 112px !important;
-    }}
-    [data-testid="stHeading"],
-    [data-testid="stSubheader"],
-    h1, h2, h3 {{
-        position: relative;
-        z-index: 1;
-        display: block;
-        visibility: visible;
-        min-height: 1.2em;
-        margin-top: 12px !important;
-        margin-bottom: 10px !important;
-        padding-top: 2px;
-        padding-bottom: 2px;
-        scroll-margin-top: 112px;
-        overflow: visible;
-    }}
-    [data-testid="stHorizontalBlock"] {{
-        width: 100% !important;
-        max-width: 100% !important;
-    }}
-    [data-testid="column"] {{
-        min-width: 0 !important;
-    }}
-    .block-container [data-testid="stHorizontalBlock"]:first-of-type {{
-        height: 68px;
-        position: relative;
-        align-items: center;
-        margin: 0;
-    }}
-    .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(1) {{
-        position: fixed;
-        z-index: 310;
-        left: 330px;
-        top: 9px;
-        width: 210px;
-        min-width: 210px;
-    }}
-    body:has([data-testid="stSidebar"][data-collapsed="true"]) .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(1) {{
-        left: 64px;
-    }}
-    .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(2) {{
-        position: fixed;
-        z-index: 311;
-        left: calc(300px + 260px);
-        top: 11px;
-        width: min(520px, calc(100vw - 780px));
-    }}
-    body:has([data-testid="stSidebar"][data-collapsed="true"]) .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(2) {{
-        left: 260px;
-        width: min(520px, calc(100vw - 620px));
-    }}
-    .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(3) {{
-        position: fixed;
-        z-index: 311;
-        right: 18px;
-        top: 10px;
-        width: 210px;
-        min-width: 210px;
-    }}
-    .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(3) [data-testid="stHorizontalBlock"] {{
-        flex-wrap: nowrap;
-        gap: 6px;
-    }}
-    .sx-header-title {{
-        display: flex;
-        flex-direction: column;
-        line-height: 1.12;
-    }}
-    .st-key-global_search {{
-        position: fixed !important;
-        z-index: 320 !important;
-        left: 560px;
-        top: 11px;
-        width: min(520px, calc(100vw - 840px));
-    }}
-    .st-key-sx-notifications {{
-        position: fixed !important;
-        z-index: 321 !important;
-        right: 190px;
-        top: 10px;
-    }}
-    .st-key-sx-theme-toggle {{
-        position: fixed !important;
-        z-index: 321 !important;
-        right: 105px;
-        top: 10px;
-    }}
-    .st-key-sx-profile {{
-        position: fixed !important;
-        z-index: 321 !important;
-        right: 18px;
-        top: 10px;
-    }}
-    .st-key-sx-sidebar-toggle {{
-        position: fixed !important;
-        z-index: 322 !important;
-        left: 252px;
-        top: 10px;
-    }}
-    .sx-header-title {{
-        position: fixed;
-        z-index: 320;
-        left: 330px;
-        top: 9px;
-        height: 50px;
-    }}
-    .sx-header-title strong {{
-        color: var(--sx-ink);
-        font-size: 1.05rem;
-    }}
-    .sx-keyboard-shortcut {{
-        position: absolute;
-        right: 8px;
-        top: 13px;
-        color: var(--sx-muted);
-        border: 1px solid var(--sx-line);
-        border-radius: 5px;
-        background: var(--sx-panel-alt);
-        padding: 2px 6px;
-        font-size: 0.68rem;
-        pointer-events: none;
-    }}
-    @media (min-width: 901px) {{
-        [data-testid="stAppViewContainer"] {{
-            position: absolute;
-            left: 300px;
-            width: calc(100% - 300px) !important;
-        }}
-    }}
-    body:has([data-testid="stSidebar"][data-collapsed="true"]) [data-testid="stAppViewContainer"] {{
-        left: 0 !important;
-        width: 100% !important;
-    }}
-    body:has([data-testid="stSidebar"][data-collapsed="true"]) [data-testid="stAppViewBlockContainer"] {{
-        padding-top: 112px !important;
-    }}
-    body:has([data-testid="stSidebar"][data-collapsed="true"]) .st-key-global_search {{
-        left: 260px;
-        width: min(520px, calc(100vw - 620px));
-    }}
-    body:has([data-testid="stSidebar"][data-collapsed="true"]) .sx-header-title {{
-        left: 64px;
-    }}
-    body:has([data-testid="stSidebar"][data-collapsed="true"]) [data-testid="stSidebar"] {{
-        display: none !important;
-        width: 0 !important;
-        min-width: 0 !important;
-    }}
-    button[aria-label="Expand sidebar"] {{
-        display: flex !important;
-        position: fixed !important;
-        z-index: 1000002 !important;
-        left: 12px !important;
-        top: 8px !important;
-        width: 38px !important;
-        height: 38px !important;
-        align-items: center !important;
-        justify-content: center !important;
-        border: 1px solid var(--sx-line) !important;
-        border-radius: 8px !important;
-        background: var(--sx-panel) !important;
+    [data-testid="stMainBlockContainer"] [data-testid="stButton"] button:hover {{
+        border-color: var(--sx-primary) !important;
         color: var(--sx-primary) !important;
-        box-shadow: 0 4px 14px rgba(2, 8, 23, 0.28) !important;
     }}
-    @media (max-width: 900px) {{
-        header[data-testid="stHeader"] {{
-            left: 0 !important;
-            width: 100% !important;
-        }}
-        .st-key-sx-sidebar-toggle {{
-            left: 172px !important;
-        }}
-        .st-key-global_search {{
-            left: 210px;
-            width: calc(100vw - 420px);
-        }}
-        .st-key-sx-notifications {{ right: 150px; }}
-        .st-key-sx-theme-toggle {{ right: 82px; }}
-        .st-key-sx-profile {{ right: 8px; }}
-        .sx-header-title {{
-            left: 58px;
-            width: 150px;
-        }}
-        .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(1) {{
-            left: 58px;
-            width: 150px;
-            min-width: 150px;
-        }}
-        .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(2) {{
-            left: 210px;
-            width: calc(100vw - 420px);
-        }}
-        .block-container [data-testid="stHorizontalBlock"]:first-of-type [data-testid="column"]:nth-of-type(3) {{
-            right: 8px;
-            width: 190px;
-            min-width: 190px;
-        }}
-        [data-testid="stSidebar"] {{
-            width: 220px !important;
-            min-width: 220px !important;
-        }}
-        [data-testid="stAppViewContainer"] {{
-            position: absolute;
-            left: 0;
-            width: 100% !important;
-        }}
-        [data-testid="stAppViewBlockContainer"] {{
-            padding-left: 0.65rem !important;
-            padding-right: 0.65rem !important;
-        }}
-        body:has([data-testid="stSidebar"][data-collapsed="true"]) .st-key-sx-sidebar-toggle {{
-            left: 12px !important;
-        }}
-        [data-testid="stHorizontalBlock"] {{
-            flex-wrap: wrap !important;
-        }}
-        [data-testid="column"] {{
-            flex: 1 1 220px !important;
-            width: 100% !important;
-        }}
-        [data-testid="stSidebar"] [data-testid="stButton"] button {{
-            min-height: 38px;
-            padding-left: 10px;
-        }}
-        .sx-nav-section {{ margin-top: 8px; }}
-        [data-testid="stAppViewBlockContainer"] [data-testid="stHorizontalBlock"]:first-of-type {{
-            flex-direction: column !important;
-        }}
-        [data-testid="stTextInput"], [data-testid="stButton"] {{
-            min-width: 0;
-        }}
+    [data-testid="stMainBlockContainer"] [data-testid="stButton"] button[kind="primary"] {{
+        background: var(--sx-primary) !important;
+        color: #ffffff !important;
+        border-color: var(--sx-primary) !important;
     }}
-    @media (max-width: 620px) {{
-        [data-testid="stAppViewBlockContainer"] {{
-            padding-left: 0.45rem !important;
-            padding-right: 0.45rem !important;
-        }}
-        [data-testid="stHorizontalBlock"] [data-testid="column"] {{
-            flex: 1 1 100% !important;
-            width: 100% !important;
-        }}
-        h1 {{ font-size: 1.35rem !important; }}
-        .sx-card {{
-            min-height: 82px;
-            padding: 12px;
-        }}
-        [data-testid="stDataFrame"] {{
-            overflow-x: auto;
-        }}
+    [data-testid="stButton"] button p {{ color: inherit !important; }}
+    [data-testid="stPopoverButton"], [data-testid="stPopoverButton"] p, [data-testid="stPopoverButton"] span {{
+        color: var(--sx-ink) !important;
     }}
+    [data-testid="stPopoverButton"] {{
+        background: var(--sx-panel) !important;
+        border: 1px solid var(--sx-line) !important;
+        border-radius: 10px !important;
+    }}
+
+    /* ---------- Dataframes / tables ---------- */
     [data-testid="stDataFrame"], [data-testid="stTable"] {{
         border: 1px solid var(--sx-line);
-        border-radius: 10px;
+        border-radius: 12px;
         overflow: hidden;
         background: var(--sx-panel);
+        box-shadow: var(--sx-shadow-sm);
     }}
-    [data-testid="stAlert"], [data-testid="stNotification"], [data-testid="stToast"] {{
+    [data-testid="stDataFrame"] * {{ border-color: var(--sx-line) !important; }}
+    /* Bridge the active SentinelX theme into the glide-data-grid palette so the
+       table body/header follow light/dark instead of the static base theme. */
+    [data-testid="stDataFrame"],
+    [data-testid="stDataFrameResizable"],
+    [data-testid="stDataFrame"] *,
+    [data-testid="stDataFrameResizable"] * {{
+        --gdg-bg-cell: var(--sx-panel) !important;
+        --gdg-bg-cell-medium: var(--sx-panel-alt) !important;
+        --gdg-bg-header: var(--sx-panel-alt) !important;
+        --gdg-bg-header-has-focus: var(--sx-panel-alt) !important;
+        --gdg-bg-header-hovered: var(--sx-panel-alt) !important;
+        --gdg-bg-bubble: var(--sx-panel-alt) !important;
+        --gdg-bg-bubble-selected: var(--sx-primary) !important;
+        --gdg-border-color: var(--sx-line) !important;
+        --gdg-horizontal-border-color: var(--sx-line) !important;
+        --gdg-vertical-border-color: var(--sx-line) !important;
+        --gdg-accent-color: var(--sx-primary) !important;
+        --gdg-accent-light: var(--sx-primary-soft) !important;
+        --gdg-accent-fg: #ffffff !important;
+        --gdg-link-color: var(--sx-primary) !important;
+        --gdg-text-dark: var(--sx-ink) !important;
+        --gdg-text-medium: var(--sx-muted) !important;
+        --gdg-text-light: var(--sx-muted) !important;
+        --gdg-text-bubble: var(--sx-ink) !important;
+        --gdg-text-header: var(--sx-ink) !important;
+        --gdg-text-group-header: var(--sx-ink) !important;
+        --gdg-text-header-selected: #ffffff !important;
+    }}
+
+    /* ---------- Alerts / expanders / tabs ---------- */
+    [data-testid="stAlert"] {{
         background: var(--sx-panel-alt) !important;
         color: var(--sx-ink) !important;
         border: 1px solid var(--sx-line) !important;
-        border-radius: 8px !important;
-        box-shadow: none !important;
+        border-radius: 10px !important;
     }}
-    [data-testid="stAlert"] p, [data-testid="stNotification"] p, [data-testid="stToast"] p {{
-        color: var(--sx-ink) !important;
-    }}
-    [data-testid="stAlert"][kind="success"] {{ border-left: 3px solid #22c55e !important; }}
-    [data-testid="stAlert"][kind="warning"] {{ border-left: 3px solid #eab308 !important; }}
-    [data-testid="stAlert"][kind="error"] {{ border-left: 3px solid #ef4444 !important; }}
-    [data-testid="stAlert"][kind="info"] {{ border-left: 3px solid #22d3ee !important; }}
+    [data-testid="stAlert"] p {{ color: var(--sx-ink) !important; }}
+    [data-testid="stAlert"][kind="success"] {{ border-left: 3px solid {SEVERITY_COLORS["healthy"]} !important; }}
+    [data-testid="stAlert"][kind="warning"] {{ border-left: 3px solid {SEVERITY_COLORS["medium"]} !important; }}
+    [data-testid="stAlert"][kind="error"] {{ border-left: 3px solid {SEVERITY_COLORS["critical"]} !important; }}
+    [data-testid="stAlert"][kind="info"] {{ border-left: 3px solid var(--sx-primary) !important; }}
     [data-testid="stExpander"], [data-testid="stExpander"] > details {{
         background: var(--sx-panel) !important;
         border: 1px solid var(--sx-line) !important;
-        border-radius: 8px !important;
+        border-radius: 12px !important;
     }}
     [data-testid="stExpander"] summary, [data-testid="stExpander"] summary p,
-    [data-testid="stExpander"] summary span {{
-        color: var(--sx-ink) !important;
+    [data-testid="stExpander"] summary span {{ color: var(--sx-ink) !important; }}
+    [data-baseweb="tab-list"] {{ gap: 4px; border-bottom: 1px solid var(--sx-line); }}
+    [data-baseweb="tab"] {{
+        background: transparent !important; color: var(--sx-muted) !important;
+        font-weight: 650; border-radius: 8px 8px 0 0;
     }}
-    [data-testid="stDataFrame"] [role="table"], [data-testid="stTable"] table {{
-        background: var(--sx-panel) !important;
-        color: var(--sx-ink) !important;
-    }}
-    [data-testid="stDataFrame"] * {{ border-color: var(--sx-line) !important; }}
-    .sx-card {{
-        background: var(--sx-panel);
-        border: 1px solid var(--sx-line);
-        border-radius: 10px;
-        padding: 16px;
-        min-height: 96px;
-        box-shadow: 0 8px 24px rgba(2, 8, 23, 0.07);
-    }}
-    .sx-card-label {{
-        color: var(--sx-muted);
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-    }}
-    .sx-card-value {{
-        color: var(--sx-ink);
-        font-size: 1.7rem;
-        font-weight: 760;
-        margin-top: 5px;
-    }}
-    .sx-card-detail {{
-        color: var(--sx-muted);
-        font-size: 0.78rem;
-        margin-top: 5px;
-    }}
-    .sx-card-link {{
-        display: block;
-        color: inherit;
-        text-decoration: none;
-        border: 0;
-        outline: 0;
-    }}
-    .sx-card-link:hover,
-    .sx-card-link:focus {{
-        color: inherit;
-        text-decoration: none;
-        border: 0;
-        outline: 0;
-    }}
-    .sx-card-link *,
-    .sx-card-link *:hover,
-    .sx-card-link *:focus {{
-        color: inherit;
-        text-decoration: none;
-        border: none;
-    }}
-    .sx-page-header {{
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid var(--sx-line);
-        padding: 4px 0 14px 0;
-        margin-bottom: 14px;
-    }}
-    .sx-eyebrow {{
-        color: var(--sx-primary);
-        font-size: 0.68rem;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-    }}
-    .sx-muted {{ color: var(--sx-muted); }}
-    .sx-status-chip {{
-        display: inline-block;
-        border: 1px solid var(--sx-line);
-        border-radius: 999px;
-        background: var(--sx-panel-alt);
-        color: var(--sx-muted);
-        padding: 5px 10px;
-        font-size: 0.75rem;
-        font-weight: 700;
-    }}
-    .sx-nav-section {{
-        color: var(--sx-muted);
-        font-size: 0.66rem;
-        font-weight: 800;
-        letter-spacing: 0.10em;
-        margin: 10px 8px 3px 8px;
-        line-height: 1.2;
-        height: 18px;
-    }}
-    .sx-logo {{
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 8px 8px 14px 8px;
-        color: var(--sx-ink);
-        font-size: 1.05rem;
-        font-weight: 800;
-        letter-spacing: 0.04em;
-    }}
-    .sx-logo-mark {{
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-        display: grid;
-        place-items: center;
-        background: linear-gradient(135deg, {colors["primary"]}, {colors["teal"]});
-        color: #07111f;
-        font-size: 0.9rem;
-    }}
-    div[data-testid="stExpander"], section[data-testid="stFileUploaderDropzone"] {{
-        border: 1px solid var(--sx-line);
-        border-radius: 10px;
-        background: var(--sx-panel);
-    }}
-    .block-container {{
-        padding-top: 0.75rem;
-        padding-bottom: 2rem;
-        max-width: 1480px;
-    }}
-    {"""
-    [data-testid="stSidebar"] { display:none !important; width:0 !important; min-width:0 !important; }
-    header[data-testid="stHeader"] { left:0 !important; width:100% !important; }
-    [data-testid="stAppViewContainer"] { left:0 !important; width:100% !important; }
-    .st-key-global_search { left:260px !important; width:min(520px, calc(100vw - 620px)) !important; }
-    .sx-header-title { left:64px !important; }
-    .st-key-sx-sidebar-toggle { left:12px !important; }
-    """ if collapsed else ""}
+    [data-baseweb="tab"][aria-selected="true"] {{ color: var(--sx-primary) !important; }}
+    [data-baseweb="tab-highlight"] {{ background: var(--sx-primary) !important; }}
+    [data-baseweb="tab-border"] {{ background: var(--sx-line) !important; }}
+
+    /* ---------- Charts ---------- */
+    [data-testid="stArrowVegaLiteChart"] {{ border-radius: 12px; }}
     </style>
     """
+
+
+def theme_tokens(theme: str) -> dict[str, str]:
+    """Expose the resolved design tokens so charts/tables can match the theme."""
+    return _tokens(theme)
 
 
 def apply_theme() -> str:
     query_theme = st.query_params.get("theme")
     if query_theme in {"dark", "light"}:
         st.session_state["sentinelx_theme"] = str(query_theme)
-    theme = st.session_state.setdefault("sentinelx_theme", "dark")
-    collapsed = st.session_state.setdefault("sentinelx_sidebar_collapsed", False)
-    st.markdown(theme_css(theme, collapsed), unsafe_allow_html=True)
+    theme = st.session_state.setdefault("sentinelx_theme", "light")
+    st.markdown(theme_css(theme), unsafe_allow_html=True)
     return theme
 
 
 def render_sidebar_brand() -> None:
     st.sidebar.markdown(
-        '<div class="sx-logo"><div class="sx-logo-mark">SX</div><div>SENTINELX</div></div>',
+        '<div class="sx-brand">'
+        '<div class="sx-brand-mark">SX</div>'
+        '<div class="sx-brand-text">'
+        '<span class="sx-brand-name">SENTINELX</span>'
+        '<span class="sx-brand-sub">Security Operations</span>'
+        '</div></div>',
         unsafe_allow_html=True,
     )
 
 
+NAV_SECTIONS: dict[str, list[str]] = {
+    "Monitor": ["Overview", "Alerts", "Incidents", "Live Events"],
+    "Investigate": ["Threat Hunting", "Endpoints", "Network", "ATT&CK Coverage"],
+    "Intelligence": ["Threat Intelligence"],
+    "Operations": ["Detection Rules", "Data Sources", "System Health", "Settings"],
+}
+
+NAV_ICONS = {
+    "Overview": "dashboard",
+    "Alerts": "notifications",
+    "Incidents": "report",
+    "Live Events": "sensors",
+    "Threat Hunting": "travel_explore",
+    "Endpoints": "devices",
+    "Network": "lan",
+    "ATT&CK Coverage": "radar",
+    "Threat Intelligence": "shield",
+    "Detection Rules": "rule",
+    "Data Sources": "database",
+    "System Health": "monitor_heart",
+    "Settings": "settings",
+}
+
+
 def render_sidebar_navigation() -> str:
-    sections: dict[str, list[str]] = {
-        "WORKSPACE": ["Overview", "Live Event Monitoring", "Alerts", "Incidents"],
-        "INVESTIGATION": ["Threat Hunting", "Network Security", "Endpoint Security", "Attack Timeline"],
-        "THREAT INTELLIGENCE": ["MITRE ATT&CK", "IOC Investigation", "Threat Intelligence"],
-        "ADMINISTRATION": ["Integrations", "Data Sources", "Detection Rules", "Response Automation", "System Health", "Settings"],
-    }
-    icons = {
-        "Overview": "⌂",
-        "Live Event Monitoring": "≋",
-        "Alerts": "!",
-        "Incidents": "◆",
-        "Threat Hunting": "⌕",
-        "Network Security": "◎",
-        "Endpoint Security": "▣",
-        "Attack Timeline": "◷",
-        "MITRE ATT&CK": "M",
-        "IOC Investigation": "◉",
-        "Threat Intelligence": "TI",
-        "Integrations": "⇄",
-        "Data Sources": "◫",
-        "Detection Rules": "⌁",
-        "Response Automation": "▶",
-        "System Health": "✓",
-        "Settings": "⚙",
-    }
     selected = st.session_state.setdefault("sentinelx_page", "Overview")
-    for heading, pages in sections.items():
-        st.sidebar.markdown(f'<div class="sx-nav-section">{heading}</div>', unsafe_allow_html=True)
+    if selected not in NAV_ICONS:
+        selected = "Overview"
+        st.session_state["sentinelx_page"] = selected
+    for heading, pages in NAV_SECTIONS.items():
+        st.sidebar.markdown(f'<div class="sx-nav-label">{heading}</div>', unsafe_allow_html=True)
         for page in pages:
             active = "primary" if page == selected else "secondary"
             if st.sidebar.button(
-                f'{icons[page]}  {page}',
+                page,
                 key=f"nav_{heading}_{page}",
-                use_container_width=True,
+                width="stretch",
                 type=active,
+                icon=f":material/{NAV_ICONS[page]}:",
                 help=f"Open {page}",
             ):
-                selected = page
                 st.session_state["sentinelx_page"] = page
                 st.rerun()
     return selected
+
+
+def page_header(title: str, subtitle: str = "") -> None:
+    st.markdown(
+        f'<div class="sx-page-head">'
+        f'<div class="sx-eyebrow">Security Operations</div>'
+        f'<div class="sx-page-title">{title}</div>'
+        f'<div class="sx-page-sub">{subtitle}</div>'
+        f'</div><div class="sx-head-rule"></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render_header(
@@ -774,61 +495,86 @@ def render_header(
     notification_count: int = 0,
     notification_items: list[dict[str, object]] | None = None,
 ) -> None:
-    left, center, right = st.columns([1.8, 3.2, 1.8])
-    with left:
-        if st.button("☰", key="sx-sidebar-toggle", help="Toggle sidebar"):
-            st.session_state["sentinelx_sidebar_collapsed"] = not st.session_state.setdefault("sentinelx_sidebar_collapsed", False)
-            st.rerun()
-        st.markdown(
-            f'<div class="sx-header-title"><span class="sx-eyebrow">SECURITY OPERATIONS</span>'
-            f'<strong>{title}</strong></div>',
-            unsafe_allow_html=True,
-        )
-    with center:
+    title_col, search_col, action_col = st.columns([3.4, 2.4, 1.5], vertical_alignment="center")
+    with title_col:
+        page_header(title, subtitle)
+    with search_col:
         st.text_input(
             "Global search",
-            placeholder="Search events, alerts, endpoints, IPs...",
+            placeholder="Search events, alerts, endpoints, IPs…",
             label_visibility="collapsed",
             key="global_search",
         )
-        st.markdown('<span class="sx-keyboard-shortcut">Ctrl/⌘ K</span>', unsafe_allow_html=True)
-    with right:
-        notification_label = f"🔔 {notification_count}" if notification_count else "🔔"
-        with st.popover(notification_label, help="Security notifications", key="sx-notifications"):
-            st.caption("Notifications")
-            if notification_items:
-                for item in notification_items[:8]:
-                    label = str(item.get("title", "Security notification"))
-                    severity = str(item.get("severity", "info")).upper()
-                    if st.button(f"{severity} · {label}", key=f"notification-{item.get('fingerprint')}", use_container_width=True):
-                        st.session_state["sentinelx_page"] = "Incidents"
-                        st.rerun()
-            else:
-                st.caption("No unread security alerts.")
-
-        if st.button("Light" if theme == "dark" else "Dark", key="sx-theme-toggle", help="Switch theme"):
-            st.session_state["sentinelx_theme"] = "light" if theme == "dark" else "dark"
-            st.query_params["theme"] = st.session_state["sentinelx_theme"]
-            st.rerun()
-        with st.popover("LA", help="Analyst profile", key="sx-profile"):
-            st.caption("Local SOC Analyst")
-            st.caption("Role: Analyst")
-            if st.button("Settings", key="sx-profile-settings", use_container_width=True):
-                st.session_state["sentinelx_page"] = "Settings"
+    with action_col:
+        notif_label = f"🔔 {notification_count}" if notification_count else "🔔"
+        btn_col, theme_col = st.columns([1.1, 1])
+        with btn_col:
+            with st.popover(notif_label, help="Security notifications", width="stretch"):
+                st.caption("Notifications")
+                if notification_items:
+                    for item in notification_items[:8]:
+                        label = str(item.get("title", "Security notification"))
+                        severity = str(item.get("severity", "info")).upper()
+                        if st.button(
+                            f"{severity} · {label}",
+                            key=f"notification-{item.get('fingerprint')}",
+                            width="stretch",
+                        ):
+                            st.session_state["sentinelx_page"] = "Incidents"
+                            st.rerun()
+                else:
+                    st.caption("No unread security alerts.")
+        with theme_col:
+            if st.button(
+                "🌙" if theme == "dark" else "☀",
+                key="sx-theme-toggle",
+                help="Switch theme",
+                width="stretch",
+            ):
+                st.session_state["sentinelx_theme"] = "light" if theme == "dark" else "dark"
+                st.query_params["theme"] = st.session_state["sentinelx_theme"]
                 st.rerun()
 
 
-def metric_card(label: str, value: int | str, detail: str = "", accent: str | None = None) -> str:
-    border = f'border-top: 3px solid {accent};' if accent else ""
-    return (
-        f'<div class="sx-card" style="{border}">'
-        f'<div class="sx-card-label">{label}</div>'
-        f'<div class="sx-card-value">{value}</div>'
-        f'<div class="sx-card-detail">{detail}</div>'
-        "</div>"
+def section_header(title: str, caption: str = "") -> None:
+    cap = f'<span class="sx-section-cap">{caption}</span>' if caption else ""
+    st.markdown(
+        f'<div class="sx-section"><span class="sx-section-title">{title}</span>{cap}</div>',
+        unsafe_allow_html=True,
     )
 
 
+def metric_card(
+    label: str,
+    value: int | str,
+    detail: str = "",
+    accent: str | None = None,
+) -> str:
+    style = f' style="--sx-accent: {accent};"' if accent else ""
+    return (
+        f'<div class="sx-kpi"{style}>'
+        f'<div class="sx-kpi-label">{label}</div>'
+        f'<div class="sx-kpi-value">{value}</div>'
+        f'<div class="sx-kpi-detail">{detail}</div>'
+        '</div>'
+    )
+
+
+def metric_card_link(
+    label: str,
+    value: int | str,
+    detail: str = "",
+    accent: str | None = None,
+    href: str = "",
+) -> str:
+    return f'<a class="sx-kpi-link" href="{href}">{metric_card(label, value, detail, accent)}</a>'
+
+
 def status_chip(label: str, color: str | None = None) -> str:
-    style = f"border-color:{color}; color:{color};" if color else ""
-    return f'<span class="sx-status-chip" style="{style}">{label}</span>'
+    style = f' style="color:{color}; border-color:{color};"' if color else ""
+    return f'<span class="sx-pill"{style}><span class="sx-dot"></span>{label}</span>'
+
+
+def severity_badge(severity: str) -> str:
+    color = SEVERITY_COLORS.get(str(severity).lower(), SEVERITY_COLORS["informational"])
+    return f'<span class="sx-badge" style="color:{color}; border-color:{color};">{str(severity).upper()}</span>'

@@ -1,0 +1,18 @@
+# SentinelX Streamlit configuration.
+# The appearance is locked to the light theme so the dashboard always opens in
+# light mode. The in-app theme toggle (custom CSS) drives the SentinelX design
+# system on top of this base.
+
+[theme]
+base = "light"
+primaryColor = "#2563eb"
+backgroundColor = "#f3f5fa"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#0f172a"
+linkColor = "#2563eb"
+borderColor = "#e3e8f0"
+linkUnderline = false
+baseRadius = "10px"
+dataframeHeaderBackgroundColor = "#f6f8fc"
+dataframeHeaderTextColor = "#0f172a"
+dataframeBorderColor = "#e3e8f0"
